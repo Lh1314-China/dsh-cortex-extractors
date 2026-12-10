@@ -115,34 +115,25 @@ The test uses a fake engine; it does not download or run a real OCR/ASR model.
 - No main-cortex dependency.
 - Text extraction quality depends on the configured engine.
 
-## Check your engines
+## 能力与边界
 
-```powershell
-.\scripts\check-env.ps1
-```
+**它能干什么。** 一个工具 `cortex_extract_text`：给一个 `file://` 本地路径 + `mode`（`ocr` / `asr`），按配置好的引擎取文字，可选带 `traceId` 把结果写成**派生 trace** 并挂回原 trace（原 trace 不改）。四条引擎线：Windows OCR（默认，系统自带，小图先放大到 1600px 再识别，给词框，支持 `auto` / `two-column` / `single` / `handwriting` 版式）、Tesseract（显式开启，读 TSV 坐标做分栏）、PaddleOCR 桥（显式本地模型目录，CPU 跑，用来处理真实版式与手写）、Whisper.cpp（显式模型文件，中文 ASR）。另留 `command` 直通口，任何本地命令都能接。
 
-Prints which engines this machine already has: the Windows OCR recognizer
-languages, Tesseract, whisper.cpp and PaddleOCR. It never downloads anything and
-never changes configuration.
+**它不干什么。** 不下载模型、不自动装引擎、不收 `http` 输入、不依赖主 cortex 运行、不保证识别质量（质量取决于你配的引擎）。
 
-Windows OCR is the default provider and needs no install. Tesseract, whisper.cpp
-and PaddleOCR are optional; this package does not bundle them and has no silent
-installer for them — use their official distribution (see the links the script
-prints).
+**需要什么依赖。** Windows OCR 要系统 OCR 组件；Tesseract 要 `tesseract.exe` + `chi_sim` 语言包；PaddleOCR 要自己装 `paddleocr` + `paddlepaddle` 并准备本地模型目录；Whisper 要 `whisper-cli.exe` + `ggml-*.bin`。桥用 Python。
+
+**没有依赖时降级成什么。** 没配命令就**直接报错**（`<mode> is not configured`），fail closed，不悄悄返回空串；非 `file://` 一律拒绝；预处理失败退回原图再识别；PaddleOCR 模型目录缺失时拒绝运行；测试用假引擎，不下载也不跑真模型。
 
 ## Engines and layout
 
 See [docs/engines.md](./docs/engines.md) for providers, model directories, layout behavior and failure modes.
 
-## Requirements
+Check what this machine already has before installing anything:
 
-- Node `>=24` and DSH `>=0.2.1-rc.2 <0.5.0` (see `engines` and `dsh.compatibility`).
-- One engine configured explicitly: Windows OCR (built in), Tesseract, PaddleOCR, whisper.cpp,
-  or a custom command. Optional engines and models are yours to install; nothing is downloaded
-  implicitly.
-- Inputs must be `file://` URIs; HTTP input is not accepted.
+```powershell
+.\scripts\check-env.ps1
+```
 
-## License
-
-MIT. See [LICENSE](./LICENSE).
+It prints the Windows OCR recognizer languages, Tesseract, whisper.cpp and PaddleOCR. It never downloads anything and never changes configuration. Windows OCR is the default provider and needs no install; the others are optional, this package does not bundle them, and the script prints where to get each one.
 
