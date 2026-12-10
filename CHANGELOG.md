@@ -1,10 +1,13 @@
 # Changelog
 
-## 0.3.7 — 2026-11-20
+## 0.3.8 — 2026-12-10
 
-- 新增 `scripts/check-env.ps1`：一条命令报告本机已有哪些引擎（Windows OCR、Tesseract、
-  whisper.cpp、PaddleOCR），只读、不下载、不改配置。
-- 不改变运行行为：Windows OCR 仍是默认路径，其它引擎依旧是可选项。
+搜索与元数据收口。运行行为无变化。
+
+### Changed
+
+- keywords 从 11 个扩到 14 个（+ `multimodal` / `llm` / `layout-analysis`），与 GitHub topics 对齐。
+- `files` 移除 `test`：发布包只带运行时与文档，测试不进包。
 
 ## 0.3.6 — 2026-11-19
 
