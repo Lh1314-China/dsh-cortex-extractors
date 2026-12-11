@@ -12,7 +12,9 @@ test('extractor can ingest text into an explicit cortex trace', async () => {
   let definition = null;
   let ingested = null;
   const ctx = {
-    tools: { register: (tool) => { definition = tool; return () => {}; } },
+    // 2026-12-11：按名字取工具，不再假设「最后注册的」就是提取工具
+    //（新增 cortex_extractor_status 后这个假设破了）。
+    tools: { register: (tool) => { if (tool.name === 'cortex_extract_text') definition = tool; return () => {}; } },
     effect: (fn) => fn(),
     get: (name) => name === 'cortex'
       ? { ingestExtractedText: (input) => { ingested = input; return { targetTraceId: input.targetTraceId, extractedTraceId: 'trc_derived' }; } }

@@ -1,13 +1,11 @@
 # Changelog
 
-## 0.3.8 — 2026-12-10
+## 0.3.9 — 2026-12-11
 
-搜索与元数据收口。运行行为无变化。
-
-### Changed
-
-- keywords 从 11 个扩到 14 个（+ `multimodal` / `llm` / `layout-analysis`），与 GitHub topics 对齐。
-- `files` 移除 `test`：发布包只带运行时与文档，测试不进包。
+- 新增只读工具 `cortex_extractor_status`：回报**当前加载的版本**（读自身 package.json）、`allowedRoots` 的目录名与条数、引擎与限制值 —— 用来确认 profile 指向和进程里跑的是不是同一版。
+- `allowedRoots` 改为先 `realpathSync.native` 再比较（堵 junction/symlink 逃逸）；目标存在却解析不了时 fail-close。
+- 提取结果带 `untrusted: true`，提醒调用方当外部数据处理。
+- 测试：路径白名单（含 junction）、版本自报。
 
 ## 0.3.6 — 2026-11-19
 

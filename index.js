@@ -1,9 +1,39 @@
 import path from 'node:path';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { runExtractor } from './lib/extractor.js';
 
 export const name = 'cortex-extractors';
 export const inject = ['tools'];
+
+// 2026-12-11：状态自报。此前「跑的是哪一版」只能靠猜——profile 指向和进程里加载的
+// 是不是同一版，没有出口。这里读自己的 package.json，版本即事实。
+const OWN_PACKAGE = JSON.parse(readFileSync(fileURLToPath(new URL('./package.json', import.meta.url)), 'utf8'));
+
+export function extractorStatus(config = {}) {
+  const roots = Array.isArray(config.allowedRoots) ? config.allowedRoots.map(String) : [];
+  return {
+    name: OWN_PACKAGE.name,
+    version: OWN_PACKAGE.version,
+    // 2026-12-11（砚复审建议）：只回目录名与条数，不回绝对路径（会进工具结果与日志）。
+    allowedRoots: roots.map((root) => String(root).split(/[\\/]/).filter(Boolean).pop() ?? ''),
+    allowedRootCount: roots.length,
+    providers: {
+      ocr: config.ocrProvider ?? 'windows-ocr',
+      asr: config.asrProvider ?? 'command',
+      layout: config.ocrLayout ?? 'auto',
+    },
+    commands: {
+      ocr: Boolean(String(config.ocrCommand ?? '').trim()),
+      asr: Boolean(String(config.asrCommand ?? '').trim()),
+    },
+    limits: {
+      timeoutMs: Number(config.timeoutMs) || 120000,
+      maxChars: Number(config.maxChars) || 20000,
+    },
+  };
+}
 
 /**
  * Resolve `@deepseek-ai/schemastery`.
@@ -64,6 +94,7 @@ export const Config = Schema ? Schema.object({
   asrArgs: Schema.array(Schema.string()).default([]).description('转写参数模板，支持 {file} 与 {language}'),
   timeoutMs: Schema.natural().default(120000).description('单次提取超时毫秒'),
   maxChars: Schema.natural().default(20000).description('返回文本上限'),
+  allowedRoots: Schema.array(Schema.string()).default([]).description('允许提取的目录白名单；空数组=不限制（默认）'),
 }) : undefined;
 
 const TEXT_OUTPUT = Object.freeze({
@@ -129,6 +160,19 @@ export function apply(ctx, config = {}) {
       },
     });
     if (typeof disposeTool === 'function') disposers.push(disposeTool);
+    const disposeStatus = ctx.tools.register({
+      name: 'cortex_extractor_status',
+      description: 'Report the loaded extractor plugin version, allowed roots and configured engines. Read-only; use it to confirm which build is actually running.',
+      parameters: { type: 'object', additionalProperties: false, properties: {} },
+      output: {
+        schema: { type: 'object', additionalProperties: true, properties: { version: { type: 'string' } }, required: ['version'] },
+        render: (_args, value) => [{ type: 'text', text: JSON.stringify(value) }],
+      },
+      async execute() {
+        return extractorStatus(config);
+      },
+    });
+    if (typeof disposeStatus === 'function') disposers.push(disposeStatus);
     return () => { for (const dispose of disposers.reverse()) { try { dispose?.(); } catch { /* quiet */ } } };
   }, 'cortex-extractors');
 }
