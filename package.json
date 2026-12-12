@@ -1,25 +1,25 @@
 {
   "name": "dsh-cortex-extractors",
-  "version": "0.3.9",
+  "version": "0.3.10",
   "description": "Optional OCR/ASR adapter for DSH cortex with layout-aware extraction, an optional local PaddleOCR bridge, and explicit local-command providers; never downloads a model.",
   "type": "module",
   "main": "./index.js",
   "exports": {
     ".": "./index.js",
     "./locale/*.json": "./locale/*.json",
-    "./icon": "./icon.svg"
+    "./icon": "./icon.jpg"
   },
   "files": [
     "index.js",
     "lib",
     "cordis.patch.yml",
     "locale/*.json",
-    "icon.svg",
     "README.md",
     "CHANGELOG.md",
     "docs",
     "test",
-    "bench"
+    "bench",
+    "icon.jpg"
   ],
   "scripts": {
     "test": "node --test test/*.test.js"
@@ -60,5 +60,6 @@
     "multimodal",
     "llm",
     "layout-analysis"
-  ]
+  ],
+  "icon": "./icon.jpg"
 }
