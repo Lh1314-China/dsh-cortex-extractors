@@ -1,7 +1,7 @@
 # dsh-cortex-extractors · 插件介绍
 
 > `dsh-cortex` 的可选提取器：把本地图片 / 音频里的文字读出来（OCR / ASR）。
-> 当前版本 **0.3.10**，MIT。
+> 当前版本 **0.3.11**，MIT。
 
 它是**独立 bundle**，不是 `dsh-cortex` 的一部分。只调用你显式配置的本地命令，**从不下载模型**，只接受 `file://` 输入，没配置就 fail-closed。
 
@@ -16,7 +16,7 @@
 | 外部引擎 | 全部可选、由用户显式配置：Windows OCR（系统自带）/ Tesseract / PaddleOCR / whisper.cpp / 自定义命令 |
 | 环境 | Node ≥ 24；DSH `>=0.2.1-rc.2 <0.5.0` |
 
-> 历史提示：0.2.1 才修掉「`@deepseek-ai/schemastery` 解析失败导致 `Config = null`、DSH 起不来」的问题；请用 0.2.1+（当前 0.3.10 已含）。
+> 历史提示：0.2.1 才修掉「`@deepseek-ai/schemastery` 解析失败导致 `Config = null`、DSH 起不来」的问题；请用 0.2.1+（当前 0.3.11 已含）。
 
 ---
 

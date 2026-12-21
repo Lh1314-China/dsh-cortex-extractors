@@ -101,7 +101,10 @@ Optional linkage: pass an explicit target `traceId`; the extracted text is writt
 
 ## Test
 
+测试用例只在源码仓库里（发布包不含 `test/`）：
+
 ```powershell
+# 在仓库根目录运行
 node --test test/*.test.js
 ```
 
@@ -124,6 +127,12 @@ The test uses a fake engine; it does not download or run a real OCR/ASR model.
 **需要什么依赖。** Windows OCR 要系统 OCR 组件；Tesseract 要 `tesseract.exe` + `chi_sim` 语言包；PaddleOCR 要自己装 `paddleocr` + `paddlepaddle` 并准备本地模型目录；Whisper 要 `whisper-cli.exe` + `ggml-*.bin`。桥用 Python。
 
 **没有依赖时降级成什么。** 没配命令就**直接报错**（`<mode> is not configured`），fail closed，不悄悄返回空串；非 `file://` 一律拒绝；预处理失败退回原图再识别；PaddleOCR 模型目录缺失时拒绝运行；测试用假引擎，不下载也不跑真模型。
+
+## Compatibility
+
+- Node.js **>=24**.
+- DSH **>=0.2.1-rc.2 <0.5.0**（以 `package.json` 的 `engines.dsh` 为准）；已在 **0.2.2-rc.3** 与 **0.3.0-rc.4** 上实测：从 npm 安装、加载、工具注册正常。
+- The published package ships no `test/` or `bench/`; source tests live in the repository.
 
 ## Engines and layout
 
